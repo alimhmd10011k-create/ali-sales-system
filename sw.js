@@ -1,17 +1,17 @@
-const CACHE_NAME = 'pos-offline-v65';
+const CACHE_NAME = 'pos-offline-v66';
 const PRODUCT_IMAGES_CACHE = 'pos-product-images-v1';
 const APP_ROOT = self.registration.scope;
 const APP_SHELL = new URL('index.html', APP_ROOT).href;
 const REQUIRED_APP_FILES = [
     './manifest.json',
-    './style.css?v=6.10.1',
-    './script.js?v=6.10.1',
+    './style.css?v=6.10.2',
+    './script.js?v=6.10.2',
     './version.json',
     './convex-config.js',
     './vendor/convex.browser.bundle.js',
     './vendor/html2canvas.min.js',
-    './icon-192.png',
-    './icon-512.png'
+    './icon-sajjad-192.png',
+    './icon-sajjad-512.png'
 ].map(path => new URL(path, APP_ROOT).href);
 let preparingOfflineCache;
 

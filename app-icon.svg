@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="مكتب السجاد">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#4b549b"/>
+      <stop offset="1" stop-color="#252b63"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#55efa0"/>
+      <stop offset="1" stop-color="#24bc72"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="232" r="153" fill="#fff" opacity=".055"/>
+  <!-- Storefront, centered in the maskable safe zone. -->
+  <rect x="149" y="192" width="214" height="138" rx="21" fill="#fbfcff"/>
+  <path d="M154 144h204l28 59c0 21-17 36-36 36-17 0-30-10-36-23-7 13-19 23-38 23-16 0-30-10-36-23-6 13-20 23-36 23-19 0-31-10-38-23-6 13-19 23-36 23-19 0-36-15-36-36z" fill="#fff"/>
+  <path d="M184 144h48l-16 59c0 20-15 36-34 36-18 0-32-15-32-36zM280 144h48l34 59c0 20-14 36-33 36-18 0-33-15-33-36z" fill="url(#accent)"/>
+  <rect x="178" y="255" width="68" height="75" rx="10" fill="#dce2fb"/>
+  <path d="M190 274h44v44h-44z" fill="#343b78" opacity=".16"/>
+  <rect x="267" y="253" width="65" height="58" rx="10" fill="#343b78"/>
+  <path d="M283 273h33M283 286h25M283 299h16" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M154 330h204" stroke="#66e3a3" stroke-width="12" stroke-linecap="round"/>
+  <text x="256" y="395" font-family="Tahoma, Arial, sans-serif" font-size="55" font-weight="700" fill="#fff" text-anchor="middle" direction="rtl">السجاد</text>
+</svg>
