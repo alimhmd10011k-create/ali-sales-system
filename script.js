@@ -1,5 +1,5 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '6.10.2';
+const APP_VERSION = '6.10.3';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -1699,7 +1699,7 @@ function editCategory(id) {
     });
 }
 
-const DEFAULT_PRODUCTS_ADMIN_CODE_HASH = 'a76390acadd5995e52c95e66e268534a731907123c0c7c5df0ed733d7fa4112a';
+const DEFAULT_PRODUCTS_ADMIN_CODE_HASH = '6e65014740d620571badde6674b583f9dcca2caad9f3ed17b8aede12d46815de';
 const PRODUCTS_ADMIN_CODE_STORAGE_KEY = 'pos_products_admin_code';
 const PRODUCTS_ADMIN_CODE_HASH_STORAGE_KEY = 'pos_products_admin_code_hash';
 const DEFAULT_APP_LOCK_CODE = '583';

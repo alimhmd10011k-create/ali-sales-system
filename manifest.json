@@ -9,8 +9,8 @@
   "dir": "rtl",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#343b78",
-  "theme_color": "#343b78",
+  "background_color": "#f0f2f5",
+  "theme_color": "#f0f2f5",
   "icons": [
     {
       "src": "icon-sajjad-192.png",
