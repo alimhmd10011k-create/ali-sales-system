@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="./manifest.json">
+    <title>نظام إدارة المبيعات - علي</title>
+    <meta name="theme-color" content="#121212">
+    <meta name="description" content="نظام إدارة المبيعات - علي">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=6.10.0">
+</head>
+<body class="light-mode">
+
+    <div id="appUpdateBanner" class="app-update-banner" hidden>
+        <div>
+            <strong><i class="fas fa-cloud-arrow-down"></i> يتوفر تحديث جديد</strong>
+            <span id="appUpdateBannerVersion"></span>
+        </div>
+        <button class="btn-3d" type="button" onclick="applyAppUpdate()">تحديث الآن</button>
+    </div>
+
+    <main>
+        <section id="tab-pos" class="tab-content active">
+            <div class="header-pos">
+                <input type="search" id="posProductSearch" placeholder="بحث عن منتج... 🔍" autocomplete="off" oninput="filterSaleProducts(this.value)">
+                <div class="cart-icon-btn" onclick="triggerFlip(this, () => openModal('cartModal'))">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cart-count">0</span>
+                </div>
+            </div>
+            <div class="categories-pills" id="pos-categories-pills">
+                <div class="pill active">الكل</div>
+            </div>
+            <div class="grid-3" id="pos-products-grid">
+                </div>
+        </section>
+
+        <section id="tab-products" class="tab-content">
+            <div class="products-admin-actions">
+                <button class="btn-3d" onclick="triggerFlip(this, openAddProductModal)"><i class="fas fa-plus"></i> إضافة منتج</button>
+                <button class="btn-3d btn-blue" onclick="triggerFlip(this, () => openModal('categoryModal'))"><i class="fas fa-folder-plus"></i> إدارة الفئات</button>
+                <button class="btn-3d btn-blue" onclick="triggerFlip(this, changeProductsAdminCode)"><i class="fas fa-key"></i> تغيير رمز المنتجات</button>
+            </div>
+            <div class="admin-products-heading">
+                <h3>المنتجات الحالية:</h3>
+                <div class="admin-products-summary" aria-label="ملخص المنتجات">
+                    <div class="product-count-card product-count-locked">
+                        <span><i class="fas fa-lock"></i> المقفلة</span>
+                        <strong id="adminLockedProductsCount">0</strong>
+                    </div>
+                    <div class="product-count-card product-count-available">
+                        <span><i class="fas fa-lock-open"></i> المتوفر</span>
+                        <strong id="adminAvailableProductsCount">0</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-3" id="admin-products-grid">
+                </div>
+            <div class="tab-scroll-rail" data-scroll-target="tab-products" aria-label="شريط نزول إدارة المنتجات">
+                <div class="tab-scroll-thumb"></div>
+            </div>
+        </section>
+
+        <section id="tab-customers" class="tab-content">
+            <button class="btn-3d" onclick="triggerFlip(this, openAddCustomerModal)" style="margin-bottom: 20px;"><i class="fas fa-user-plus"></i> إضافة زبون</button>
+            <div class="customer-search-box">
+                <label for="customerSearchInput"><i class="fas fa-magnifying-glass"></i> بحث في الزبائن</label>
+                <div class="customer-search-row">
+                    <input type="search" id="customerSearchInput" placeholder="اكتب اسم الزبون من أول حرف..." autocomplete="off" oninput="renderCustomers()">
+                    <button type="button" class="btn-3d btn-blue" onclick="renderCustomers()"><i class="fas fa-magnifying-glass"></i> بحث</button>
+                </div>
+            </div>
+            <div id="customers-list">
+                </div>
+        </section>
+
+        <section id="tab-settlements" class="tab-content">
+            <div id="settlementCustomerList">
+            <div class="settlement-search-box">
+                <label for="settlementCustomerSearch"><i class="fas fa-magnifying-glass"></i> ابحث عن اسم الزبون</label>
+                <input type="search" id="settlementCustomerSearch" placeholder="اكتب أي جزء من الاسم..." autocomplete="off" oninput="renderSettlementCustomers()">
+            </div>
+            <div class="settlement-customer-picker">
+                <div id="settlementCustomerResults" class="settlement-customer-results" aria-label="أسماء الزبائن"></div>
+                <div class="tab-scroll-rail tab-scroll-rail-hidden" data-scroll-target="settlementCustomerResults" aria-label="شريط نزول أسماء الزبائن">
+                    <div class="tab-scroll-thumb"></div>
+                </div>
+            </div>
+            </div>
+            <div id="settlementWorkspace" class="settlement-workspace">
+                <div class="settlement-empty-state"><i class="fas fa-hand-holding-dollar"></i><p>اختر زبوناً لعرض الدين والتسديدات.</p></div>
+            </div>
+        </section>
+
+        <section id="tab-settings" class="tab-content">
+            <h2 style="margin-bottom: 20px; text-align: center;">الإعدادات والأمان</h2>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <button class="btn-3d" id="themeToggleBtn" onclick="triggerFlip(this, toggleTheme)">
+                    <i class="fas fa-sun"></i> المظهر: نهاري (أساسي)
+                </button>
+                <div class="sale-grid-columns-control" aria-label="عدد أعمدة عرض منتجات البيع">
+                    <span><i class="fas fa-table-cells"></i> عرض صور المنتجات في البيع</span>
+                    <div class="sale-grid-columns-buttons" role="group" aria-label="اختيار عدد الأعمدة">
+                        <button type="button" data-sale-columns="2" onclick="setSaleGridColumns(2)">صورتان</button>
+                        <button type="button" data-sale-columns="3" onclick="setSaleGridColumns(3)">3 صور</button>
+                    </div>
+                </div>
+                <hr style="border-color: rgba(128,128,128,0.2);">
+                <button id="lockApplicationBtn" class="btn-3d btn-red" onclick="triggerFlip(this, lockApplication)"><i class="fas fa-lock"></i> قفل التطبيق</button>
+                <button id="changeApplicationLockCodeBtn" class="btn-3d btn-red" onclick="triggerFlip(this, changeApplicationLockCode)"><i class="fas fa-key"></i> تغيير كلمة السر</button>
+                <div class="version-card">
+                    <div class="version-card-title"><i class="fas fa-code-branch"></i> إصدار النسخة</div>
+                    <strong id="currentAppVersion">—</strong>
+                    <span id="appVersionStatus">جاري فحص التحديثات…</span>
+                    <span id="sharedSyncStatus" role="status">جاري فحص المزامنة…</span>
+                    <button id="settingsUpdateBtn" class="btn-3d" type="button" onclick="applyAppUpdate()" hidden><i class="fas fa-cloud-arrow-down"></i> تحديث الآن</button>
+                    <button id="checkUpdateBtn" class="btn-3d btn-blue" type="button" onclick="checkForAppUpdate()"><i class="fas fa-rotate"></i> فحص التحديث</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="triggerFlip(this, () => switchTab('tab-pos', this))">
+            <i class="fas fa-store"></i><span>البيع</span>
+        </div>
+        <div class="nav-item" onclick="triggerFlip(this, () => requestProductsAdminAccess(this))">
+            <i class="fas fa-boxes"></i><span>المنتجات</span>
+        </div>
+        <div class="nav-item" onclick="triggerFlip(this, () => switchTab('tab-customers', this))">
+            <i class="fas fa-users"></i><span>الزبائن</span>
+        </div>
+        <div class="nav-item" onclick="triggerFlip(this, () => switchTab('tab-settlements', this))">
+            <i class="fas fa-hand-holding-dollar"></i><span>التسديد</span>
+        </div>
+        <div class="nav-item" onclick="triggerFlip(this, () => switchTab('tab-settings', this))">
+            <i class="fas fa-cog"></i><span>الإعدادات</span>
+        </div>
+    </nav>
+
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('addProductModal')"><i class="fas fa-times"></i></span>
+            <h2 id="productModalTitle" style="text-align: center; margin-bottom: 20px;">إضافة منتج</h2>
+            <input type="hidden" id="editProdId" value="">
+            
+            <div class="input-group" style="text-align: center;">
+                <input type="file" id="newProdImg" accept="image/*" style="display: none;">
+                <div id="prodImgPreview" onclick="if(!currentUploadImage) { const input = document.getElementById('newProdImg'); input.value = ''; input.click(); }" style="position: relative; width: 100px; height: 100px; overflow: hidden; background: var(--input-bg); margin: 0 auto; border-radius: 15px; display: flex; justify-content: center; align-items: center; color: var(--primary-green); font-size: 30px; cursor: pointer; border: 1px solid var(--border-color); touch-action: none;">
+                    <i class="fas fa-camera"></i>
+                </div>
+                
+                <div id="imageZoomContainer" style="display: none; margin-top: 10px; flex-direction: column; align-items: center; gap: 5px;">
+                    <label style="font-size: 11px; color: var(--text-muted);">تكبير وتحريك الصورة (بالشريط أو السحب)</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <i class="fas fa-minus" onclick="adjustZoom(-0.1)" style="color: var(--primary-green); cursor: pointer;"></i>
+                        <input type="range" id="imgZoomSlider" min="1" max="5" step="0.1" value="1" style="width: 100px;">
+                        <i class="fas fa-plus" onclick="adjustZoom(0.1)" style="color: var(--primary-green); cursor: pointer;"></i>
+                    </div>
+                    <button class="btn-3d btn-blue" onclick="const input = document.getElementById('newProdImg'); input.value = ''; input.click();" style="font-size: 12px; padding: 5px 10px; margin-top: 5px; width: auto;"><i class="fas fa-sync"></i> تغيير الصورة</button>
+                </div>
+                <div id="productImageUploadStatus" style="display: none; margin-top: 8px; font-size: 12px; color: var(--text-muted);"></div>
+            </div>
+            
+            <div class="input-group"><label>اسم المنتج</label><input type="text" id="newProdName" placeholder="مثال: شامبو"></div>
+            <div class="input-group"><label>سعر البيع</label><input type="number" id="newProdPrice" placeholder="0"></div>
+            
+            <div class="input-group">
+                <label>الفئة</label>
+                <select id="newProdCategory">
+                    <option value="">اختر الفئة...</option>
+                </select>
+            </div>
+
+            <label class="product-half-carton-option" for="newProdAllowHalfCarton">
+                <input type="checkbox" id="newProdAllowHalfCarton">
+                <span>
+                    <strong>إتاحة تنقيص نصف كارتون</strong>
+                    <small>يظهر مربع صغير بجانب اسم المنتج بعد إضافته للسلة، وعند تفعيله ينقص زر الناقص نصفاً.</small>
+                </span>
+            </label>
+
+            <button id="saveProductBtn" class="btn-3d" onclick="triggerFlip(this, saveProduct)">حفظ المنتج <i class="fas fa-save"></i></button>
+        </div>
+    </div>
+
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('categoryModal')"><i class="fas fa-times"></i></span>
+            <h2 style="text-align: center; margin-bottom: 20px;">إدارة الفئات</h2>
+            
+            <div class="input-group">
+                <label>اسم الفئة الجديدة</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="newCategoryName" placeholder="مثال: عصائر ومشروبات" style="flex: 1;">
+                    <button class="btn-3d" style="width: auto; padding: 10px 15px;" onclick="triggerFlip(this, saveCategory)"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">الفئات الحالية</h4>
+            <div id="categories-list-modal" style="max-height: 200px; overflow-y: auto;">
+                </div>
+        </div>
+    </div>
+
+    <div id="addCustomerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('addCustomerModal')"><i class="fas fa-times"></i></span>
+            <h2 id="customerModalTitle" style="text-align: center; margin-bottom: 20px;">إضافة زبون</h2>
+            <input type="hidden" id="editCustId" value="">
+            <div class="input-group"><label>اسم الزبون</label><input type="text" id="newCustName" placeholder="مثال: صيدلية الأمل" oninput="updateCustomerSaveState()"></div>
+            <div class="input-group"><label>رقم الهاتف</label><input type="text" id="newCustPhone" inputmode="tel" placeholder="07xxxxxxxxx" oninput="updateCustomerSaveState()"></div>
+            <div class="input-group"><label>العنوان</label><input type="text" id="newCustAddress" placeholder="المدينة، المنطقة..." oninput="updateCustomerSaveState()"></div>
+            <div id="customerRequiredHint" class="customer-required-hint">املأ الاسم ورقم الهاتف والعنوان لتفعيل الحفظ.</div>
+            <button id="saveCustomerBtn" class="btn-3d customer-form-save customer-form-save-waiting" type="button" onclick="saveCustomer()">حفظ الزبون <i class="fas fa-save"></i></button>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('cartModal')"><i class="fas fa-times"></i></span>
+            <h2 style="text-align: center; margin-bottom: 20px;">السلة (<span id="cart-modal-count">0</span>)</h2>
+            <div id="editing-invoice-banner" style="display: none; background: rgba(255, 77, 77, 0.1); border: 1px solid #ff4d4d; color: #ff4d4d; padding: 10px; border-radius: 10px; text-align: center; margin-bottom: 15px; font-size: 13px;">
+                <i class="fas fa-exclamation-triangle"></i> أنت تقوم بتعديل فاتورة سابقة. 
+                <br><button onclick="cancelEditInvoice()" style="background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; margin-top: 5px;">إلغاء التعديل وتفريغ السلة</button>
+            </div>
+            <button class="btn-3d" onclick="closeModal('cartModal')" style="margin-bottom: 15px; background: var(--input-bg); color: var(--text-light); border: 1px dashed var(--primary-green); box-shadow: none;">➕ إضافة منتجات أخرى للسلة</button>
+            <div id="cart-items-container" style="min-height: 100px;"></div>
+            <div id="cart-customer-group" class="input-group cart-customer-required" style="margin-top: 15px; position: relative;">
+                <div id="cart-customer-suggestions" class="cart-customer-suggestions" role="listbox"></div>
+                <input id="cart-customer-input" placeholder="اختر أو ابحث عن زبون..." aria-required="true" autocomplete="off" oninput="handleCartCustomerSearch()" onfocus="handleCartCustomerSearch()" style="padding-left: 52px;">
+                <button id="cart-customer-toggle" class="cart-customer-toggle" type="button" onclick="toggleCartCustomerSuggestions(event)" aria-label="عرض أسماء الزبائن" aria-expanded="false"><i class="fas fa-chevron-down"></i></button>
+                <div id="cart-customer-error" class="cart-customer-error" role="alert">يرجى اختيار اسم الزبون أولاً</div>
+            </div>
+            <div id="cart-representative-group" class="input-group cart-representative-required">
+                <input id="cart-representative-input" placeholder="اسم المندوب (إجباري)..." aria-label="اسم المندوب" aria-required="true" required autocomplete="off" oninput="handleRepresentativeNameInput()">
+                <div id="cart-representative-error" class="cart-representative-error" role="alert">يرجى كتابة اسم المندوب أولاً</div>
+            </div>
+            <div style="display: flex; justify-content: space-between; background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 15px; border: 1px solid var(--border-color);">
+                <span>الإجمالي:</span>
+                <span style="color: var(--primary-green); font-weight: bold; font-size: 20px;" id="cart-total">0 د.ع</span>
+            </div>
+            <div style="display: flex; gap: 5px; margin-bottom: 15px;" id="payment-status-container">
+                <button class="btn-3d payment-btn active" data-status="واصل" data-color="var(--primary-green)" onclick="selectPayment(this)" style="flex: 1; background: var(--primary-green); color: black;">واصل</button>
+                <button class="btn-3d payment-btn" data-status="آجل" data-color="#e60000" onclick="selectPayment(this)" style="flex: 1; background: var(--input-bg); color: var(--text-light);">آجل</button>
+            </div>
+            <button id="saveOrderBtn" class="btn-3d customer-save-waiting" data-customer-ready="false" onclick="triggerFlip(this, saveOrderAndShowDetails)">حفظ الطلب وتصدير <i class="fas fa-check-circle"></i></button>
+        </div>
+    </div>
+
+    <div id="orderDetailsModal" class="modal">
+        <div class="modal-content" style="background: var(--bg-dark); padding: 15px;">
+            <span class="close-btn" onclick="closeModal('orderDetailsModal')"><i class="fas fa-arrow-right"></i></span>
+            <h3 style="text-align: center; margin-bottom: 15px;">تفاصيل الطلب</h3>
+            
+            <div class="order-header-box">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <strong style="font-size: 18px;" id="od-id">طلب #1056</strong>
+                    <span class="badge-status" id="od-status">واصل</span>
+                </div>
+                <div style="color: var(--text-muted); font-size: 13px; margin-bottom: 5px;"><i class="fas fa-user"></i> <span id="od-cust">اسم الزبون</span></div>
+                <div style="color: var(--text-muted); font-size: 13px;"><i class="far fa-calendar-alt"></i> <span id="od-datetime">التاريخ والوقت</span></div>
+            </div>
+
+            <div class="order-totals-box">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>إجمالي الطلب:</span><strong id="od-total" style="color: var(--text-light);">0 د.ع</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>إجمالي الكميات:</span><strong id="od-total-quantity" style="color: var(--primary-green);">0</strong>
+                </div>
+            </div>
+
+            <div class="order-items-box">
+                <h4 style="margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">المنتجات</h4>
+                <div id="od-items-list"></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 18px; font-weight: bold;">
+                    <span>الإجمالي الكلي</span><span style="color: var(--primary-green);" id="od-grand-total">0 د.ع</span>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 5px; margin-top: 15px;">
+                <button class="btn-3d" style="flex: 1;" id="btn-export-pdf"><i class="fas fa-file-pdf"></i> تصدير PDF</button>
+                <button class="btn-3d" style="flex: 1; background: #25D366; color: white;" id="btn-share-wa"><i class="fab fa-whatsapp"></i> مشاركة</button>
+            </div>
+            <button class="btn-3d btn-red" style="margin-top: 10px;" id="btn-delete-order"><i class="fas fa-trash"></i> حذف الطلب</button>
+        </div>
+    </div>
+
+    <div id="customerLedgerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('customerLedgerModal')"><i class="fas fa-times"></i></span>
+            <h2 style="text-align: center; margin-bottom: 10px;" id="ledger-name">اسم الزبون</h2>
+            <div class="ledger-box">
+                <div class="ledger-debt-heading"><p>إجمالي الديون المتبقية:</p><button class="settlement-debt-edit" type="button" onclick="requestLedgerDebtEdit()" aria-label="تعديل الدين الكلي"><i class="fas fa-pen"></i></button></div>
+                <h2 id="ledger-debt">0 د.ع</h2>
+            </div>
+            <div id="ledger-invoices"></div>
+        </div>
+    </div>
+
+    <div id="settlementPaymentModal" class="modal">
+        <div class="modal-content settlement-payment-modal">
+            <span class="close-btn" onclick="closeModal('settlementPaymentModal')"><i class="fas fa-times"></i></span>
+            <h2 id="settlementPaymentModalTitle">تسديد دين</h2>
+            <input type="hidden" id="editSettlementPaymentId" value="">
+            <div class="settlement-modal-customer" id="settlementModalCustomer"></div>
+            <div class="input-group">
+                <label for="settlementAmount">المبلغ بالدينار العراقي</label>
+                <input type="text" id="settlementAmount" inputmode="numeric" autocomplete="off" placeholder="مثال: 250,000">
+                <small id="settlementPaymentLimit"></small>
+            </div>
+            <button class="btn-3d" type="button" onclick="saveSettlementPayment()"><i class="fas fa-floppy-disk"></i> حفظ التسديد</button>
+        </div>
+    </div>
+
+    <div id="customAlertModal" class="modal" style="z-index: 9999;">
+        <div class="modal-content" style="max-width: 300px; text-align: center; border-color: var(--primary-green);">
+            <div style="font-size: 40px; color: var(--primary-green); margin-bottom: 10px;"><i class="fas fa-bell"></i></div>
+            <h3 id="customAlertMessage" style="margin-bottom: 20px; line-height: 1.5;"></h3>
+            <button class="btn-3d" onclick="closeModal('customAlertModal')">حسناً</button>
+        </div>
+    </div>
+
+    <div id="customConfirmModal" class="modal" style="z-index: 10001;" aria-modal="true" role="dialog">
+        <div class="modal-content" style="max-width: 320px; text-align: center; border-color: #e60000;">
+            <div style="font-size: 42px; color: #e60000; margin-bottom: 10px;"><i class="fas fa-triangle-exclamation"></i></div>
+            <h3 id="customConfirmMessage" style="margin-bottom: 20px; line-height: 1.6;"></h3>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-3d btn-red" id="customConfirmYesBtn" type="button" style="flex: 1;">نعم، حذف <i class="fas fa-trash"></i></button>
+                <button class="btn-3d" id="customConfirmCancelBtn" type="button" style="flex: 1;">إلغاء <i class="fas fa-times"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="productsAdminModal" class="modal admin-access-modal" style="z-index: 10000;">
+        <div id="productsAdminCard" class="admin-access-card">
+            <button class="admin-access-close" type="button" onclick="closeProductsAdminAccess()" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+            <div class="admin-access-icon"><i class="fas fa-user-shield"></i></div>
+            <h2>قسم خاص بالإدارة</h2>
+            <p>يرجى إدخال الرمز الإداري للدخول إلى إدارة المنتجات.</p>
+            <input id="productsAdminCode" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="الرمز الإداري">
+            <div id="productsAdminError" class="admin-access-error" role="alert"></div>
+            <button id="productsAdminConfirm" class="btn-3d admin-access-confirm" type="button" onclick="confirmProductsAdminAccess()">
+                دخول الإدارة <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="applicationLockModal" class="modal application-lock-modal" aria-modal="true" role="dialog">
+        <div id="applicationLockCard" class="admin-access-card application-lock-card">
+            <div class="admin-access-icon application-lock-icon"><i class="fas fa-lock"></i></div>
+            <h2>التطبيق مقفل</h2>
+            <p>أدخل الرمز الإداري لفتح النظام والمتابعة.</p>
+            <input id="applicationUnlockCode" type="password" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="•••" aria-label="رمز فتح التطبيق">
+            <div id="applicationUnlockError" class="admin-access-error" role="alert"></div>
+            <button id="applicationUnlockBtn" class="btn-3d admin-access-confirm" type="button" onclick="unlockApplication()">
+                فتح التطبيق <i class="fas fa-unlock"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="customPromptModal" class="modal" style="z-index: 9999;">
+        <div class="modal-content" style="max-width: 320px; text-align: center; border-color: var(--primary-green);">
+            <h3 id="customPromptMessage" style="margin-bottom: 15px;"></h3>
+            <input type="text" id="customPromptInput" style="width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 10px; border: 1px solid var(--primary-green); background: var(--input-bg); color: var(--text-light); text-align: center; font-size: 18px;" />
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-3d" id="promptConfirmBtn" style="flex: 1;">موافق <i class="fas fa-check"></i></button>
+                <button class="btn-3d btn-red" onclick="closeModal('customPromptModal')" style="flex: 1;">إلغاء <i class="fas fa-times"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="installPrompt" style="display: none; position: fixed; bottom: 80px; left: 10px; right: 10px; background: var(--card-bg); padding: 15px; border-radius: 15px; border: 1px solid var(--primary-green); z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.5); text-align: center;">
+        <h3 style="margin-top:0; color: var(--text-light);">تثبيت التطبيق</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">قم بتثبيت "مكتب المبيعات" على هاتفك للوصول السريع والعمل بدون إنترنت.</p>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-3d btn-green" id="btnInstall" style="flex: 1;">تثبيت</button>
+            <button class="btn-3d btn-red" id="btnCancelInstall" style="flex: 1;">لاحقاً</button>
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            const prepareOffline = () => {
+                if (navigator.onLine) navigator.serviceWorker.controller?.postMessage({ type: 'PREPARE_OFFLINE' });
+            };
+            navigator.serviceWorker.addEventListener('controllerchange', prepareOffline);
+            window.addEventListener('online', prepareOffline);
+            window.addEventListener('load', async () => {
+                try {
+                    await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+                    await navigator.serviceWorker.ready;
+                    prepareOffline();
+                } catch (error) {
+                    console.warn('تعذر تسجيل تشغيل التطبيق دون إنترنت.', error);
+                }
+            });
+        }
+
+        let deferredPrompt;
+        const installPrompt = document.getElementById('installPrompt');
+        const btnInstall = document.getElementById('btnInstall');
+        const btnCancelInstall = document.getElementById('btnCancelInstall');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPrompt.style.display = 'block';
+        });
+
+        btnInstall.addEventListener('click', async () => {
+            installPrompt.style.display = 'none';
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+                deferredPrompt = null;
+            }
+        });
+
+        btnCancelInstall.addEventListener('click', () => {
+            installPrompt.style.display = 'none';
+        });
+    </script>
+    <script src="./vendor/convex.browser.bundle.js"></script>
+    <script src="./vendor/html2canvas.min.js"></script>
+    <script src="./convex-config.js"></script>
+    <script src="script.js?v=6.10.0"></script>
+</body>
+</html>
