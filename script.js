@@ -1,5 +1,5 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '6.10.0';
+const APP_VERSION = '6.10.1';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -3476,6 +3476,15 @@ function mergeDownloadedPayments(remotePayments, pendingItems) {
     });
 }
 
+function buildOfficeHeaderHtml() {
+    return `<div class="header-info">
+                <h1>مكتب السجاد</h1>
+                <p>لتجارة الألبان واللحوم والمواد الغذائية</p>
+                <p>ميسان - كراج الكحلاء</p>
+                <p><strong>أرقام المكتب:</strong> <span dir="ltr" style="display:inline-block">07711217806</span> | <span dir="ltr" style="display:inline-block">07716697707</span> | <span dir="ltr" style="display:inline-block">07887780040</span></p>
+            </div>`;
+}
+
 function buildSettlementStatementSheetHtml(customer) {
     const payments = getSelectedCustomerPayments(customer);
     const grossDebt = getCustomerGrossDebt(customer);
@@ -3485,7 +3494,7 @@ function buildSettlementStatementSheetHtml(customer) {
         <tr><td>${index + 1}</td><td>${escapeInvoiceHtml(payment.date)}</td><td>${escapeInvoiceHtml(payment.time)}</td><td>${Number(payment.amount).toLocaleString()} د.ع</td></tr>`).join('');
     return `
         <main class="settlement-sheet" id="settlementShareSource">
-            <div class="header-info"><h1>مكتب المبيعات</h1><p>بإدارة: علي</p></div>
+            ${buildOfficeHeaderHtml()}
             <hr><h2>كشف تسديدات</h2>
             <p class="statement-customer"><strong>الزبون:</strong> ${escapeInvoiceHtml(customer.name)}</p>
             <div class="statement-summary">
@@ -4095,10 +4104,7 @@ function buildInvoiceSheetHtml(order) {
     const representative = escapeInvoiceHtml(order.representativeName);
     return `
         <main class="invoice-sheet" id="invoiceShareSource">
-            <div class="header-info">
-                <h1>مكتب المبيعات</h1>
-                <p>بإدارة: علي</p>
-            </div>
+            ${buildOfficeHeaderHtml()}
             <hr>
             <h2>فاتورة مبيعات</h2>
             <div class="invoice-meta${representative ? ' invoice-meta-with-representative' : ''}">

@@ -1,4 +1,6 @@
 :root {
+    --app-bg: #343b78;
+    --app-background-text: #ffffff;
     --bg-dark: #121212; --card-bg: #1e1e1e;
     --primary-green: #39ff14; --green-shadow: #228b22;
     --text-light: #ffffff; --text-muted: #aaaaaa;
@@ -13,7 +15,22 @@ body.light-mode {
     --input-bg: #f9f9f9; --border-color: rgba(0,0,0,0.1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
-body { background-color: var(--bg-dark); color: var(--text-light); padding-bottom: 90px; overflow-x: hidden; transition: background-color 0.3s ease, color 0.3s ease; }
+html { background-color: var(--app-bg); }
+body { min-height: 100vh; background-color: var(--app-bg); color: var(--text-light); padding-bottom: 90px; overflow-x: hidden; transition: background-color 0.3s ease, color 0.3s ease; }
+/* Keep text directly on the indigo background readable without recoloring cards. */
+.admin-products-heading > h3,
+.customer-search-box > label,
+.settlement-search-box > label,
+.settlement-customer-title,
+.settlement-history-title > h3,
+.settlement-empty-state,
+#tab-settings > h2,
+#pos-products-grid > p,
+#admin-products-grid > p,
+#customers-list > p,
+#settlementCustomerResults > span {
+    color: var(--app-background-text) !important;
+}
 
 .bottom-nav { position: fixed; bottom: 15px; left: 10px; right: 10px; height: 75px; background: transparent; border: none; backdrop-filter: none; display: flex; justify-content: space-around; align-items: center; z-index: 1000; gap: 6px;}
 .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 60px; background: var(--input-bg); color: var(--text-muted); cursor: pointer; border-radius: 15px; transition: transform 0.1s, box-shadow 0.1s; border: 2px solid var(--border-color); box-shadow: 0 4px 0 var(--border-color), 0 5px 10px rgba(0,0,0,0.1); transform-style: preserve-3d; }
