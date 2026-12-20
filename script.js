@@ -1,5 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '6.10.3';
+const APP_VERSION = '1.0.0';
+// Keep a monotonically increasing update sequence for older installed builds.
+const APP_UPDATE_VERSION = '6.10.4';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -4521,19 +4523,19 @@ function compareAppVersions(firstVersion, secondVersion) {
     return 0;
 }
 
-let latestAvailableVersion = APP_VERSION;
+let latestAvailableVersion = APP_UPDATE_VERSION;
 let updateCheckInProgress = false;
 
-function setUpdateAvailable(version) {
+function setUpdateAvailable(version, displayVersion = version) {
     latestAvailableVersion = version;
     const banner = document.getElementById('appUpdateBanner');
     const bannerVersion = document.getElementById('appUpdateBannerVersion');
     const settingsButton = document.getElementById('settingsUpdateBtn');
     const status = document.getElementById('appVersionStatus');
     if (banner) banner.hidden = false;
-    if (bannerVersion) bannerVersion.textContent = `الإصدار الجديد: ${version}`;
+    if (bannerVersion) bannerVersion.textContent = `الإصدار الجديد: ${displayVersion}`;
     if (settingsButton) settingsButton.hidden = false;
-    if (status) status.textContent = `يتوفر إصدار أحدث: ${version}`;
+    if (status) status.textContent = `يتوفر إصدار أحدث: ${displayVersion}`;
 }
 
 function setAppUpToDate() {
@@ -4561,11 +4563,12 @@ async function checkForAppUpdate(silent = false) {
         const release = await response.json();
         const version = String(release.version || '').trim();
         if (!version) throw new Error('Version file is invalid');
-        if (compareAppVersions(version, APP_VERSION) > 0) {
-            setUpdateAvailable(version);
+        const displayVersion = String(release.displayVersion || version).trim();
+        if (compareAppVersions(version, APP_UPDATE_VERSION) > 0) {
+            setUpdateAvailable(version, displayVersion);
             return true;
         }
-        latestAvailableVersion = APP_VERSION;
+        latestAvailableVersion = APP_UPDATE_VERSION;
         setAppUpToDate();
         return false;
     } catch (error) {
