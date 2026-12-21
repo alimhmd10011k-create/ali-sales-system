@@ -166,8 +166,7 @@ body.admin-product-reordering #tab-products { scroll-behavior:auto; overflow-anc
 
 .btn-3d { background-color: var(--primary-green); color: #000; border: none; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; box-shadow: 0 5px 0 var(--green-shadow), 0 10px 15px rgba(0,0,0,0.2); transition: transform 0.1s ease, box-shadow 0.1s ease; transform-style: preserve-3d; }
 .btn-3d:active { transform: translateY(5px); box-shadow: 0 0 0 var(--green-shadow), 0 2px 5px rgba(0,0,0,0.2); }
-.btn-3d.btn-add-to-cart { display:flex; align-items:center; justify-content:center; gap:4px; width:78%; margin:6px auto 0; min-height:34px; padding:5px 6px; border-radius:999px; background-color:#3bb8b7; color:#fff; box-shadow:none; font-size:12px; white-space:nowrap; }
-#pos-products-grid[data-columns="3"] .btn-add-to-cart { width:84%; gap:3px; font-size:10px; padding:5px 3px; }
+.btn-3d.btn-add-to-cart { display: block; width: 78%; margin: 10px auto 0; min-height: 42px; padding: 10px 8px; border-radius: 999px; background-color: #3bb8b7; color: #fff; box-shadow: none; }
 #pos-products-grid[data-columns="3"] .pos-product-card .pos-product-title-row h3 { font-size:12px; }
 #pos-products-grid[data-columns="3"] .pos-product-title-row { min-height:calc(12px * 2.8 + 5px); }
 .btn-3d.btn-add-to-cart:active { transform: scale(.97); box-shadow: none; }
