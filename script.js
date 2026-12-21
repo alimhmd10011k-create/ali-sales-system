@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.6';
+const APP_UPDATE_VERSION = '6.10.7';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -1621,6 +1621,12 @@ function initializeTabScrollRails() {
 
 initializeTabScrollRails();
 function triggerFlip(btn, callback) {
+    if (btn.classList.contains('nav-item')) {
+        btn.classList.add('flip-animate');
+        if (callback) callback();
+        setTimeout(() => btn.classList.remove('flip-animate'), 420);
+        return;
+    }
     btn.classList.add('flip-animate');
     setTimeout(() => { btn.classList.remove('flip-animate'); if(callback) callback(); }, 400);
 }
@@ -2833,7 +2839,10 @@ function renderProducts() {
         posGridHtml += `
             <div class="card pos-product-card" data-product-id="${p.id}">
                 <div class="pos-product-main">
-                    <div class="product-image-frame"><img src="${getProductImageUrl(p)}" alt="صورة" loading="lazy" style="pointer-events:none;${getProductImageTransformStyle(p)}"></div>
+                    <div class="pos-product-media">
+                        <div class="product-image-frame"><img src="${getProductImageUrl(p)}" alt="صورة" loading="lazy" style="pointer-events:none;${getProductImageTransformStyle(p)}"></div>
+                        <div class="pos-product-price">${p.price.toLocaleString()} د.ع</div>
+                    </div>
                     <div class="pos-product-info">
                     <div class="pos-product-title-row">
                         <h3 style="pointer-events: none;">${p.name}</h3>
@@ -2841,7 +2850,6 @@ function renderProducts() {
                     </div>
                     <div style="pointer-events: none;">${catBadge}</div>
                     <div style="pointer-events: none;">${halfCartonBadge}</div>
-                    <div class="price pos-product-price" style="pointer-events: none;">${p.price.toLocaleString()} د.ع</div>
                     </div>
                 </div>
                 <div class="product-cart-actions">${posActionHtml}</div>
@@ -2872,7 +2880,7 @@ function getProductCartActionsHtml(product) {
             <span class="cart-qty-value" onclick="editQtyById(${product.id})">${cartItem.qty}</span>
             <button class="btn-3d product-qty-button product-qty-plus" onclick="changeQtyById(${product.id}, 1)" aria-label="زيادة الكمية">+</button>
         </div>
-        <input type="text" placeholder="ملاحظة (اختياري)..." value="${cartItem.note || ''}" onchange="updateItemNote(${product.id}, this.value)" style="width: 100%; margin-top: 8px; padding: 6px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-light); text-align: center; font-size: 16px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--primary-green)'" onblur="this.style.borderColor='var(--border-color)'">`;
+        <input class="product-cart-note" type="text" placeholder="ملاحظة (اختياري)..." value="${cartItem.note || ''}" onchange="updateItemNote(${product.id}, this.value)">`;
 }
 
 function getHalfCartonToggleHtml(product, cartItem) {
