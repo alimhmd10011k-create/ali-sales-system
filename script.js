@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.6';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.9';
+const APP_UPDATE_VERSION = '6.10.10';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -1523,6 +1523,7 @@ function setSaleGridColumns(columns, options = {}) {
     const normalizedColumns = [2, 3].includes(Number(columns)) ? Number(columns) : getDefaultSaleGridColumns();
     const grid = document.getElementById('pos-products-grid');
     if (grid) grid.dataset.columns = String(normalizedColumns);
+    if (grid) applyProductOrderToSalesGrid();
     updateSaleGridColumnButtons(normalizedColumns);
     if (options.persist === false) return;
     try {
@@ -2531,10 +2532,20 @@ function applyProductOrderToSalesGrid() {
     const cardsById = new Map(
         [...posGrid.querySelectorAll('.pos-product-card')].map(card => [String(card.dataset.productId), card])
     );
+    if (!cardsById.size) return;
+    const count = [2, 3].includes(Number(posGrid.dataset.columns)) ? Number(posGrid.dataset.columns) : getDefaultSaleGridColumns();
+    posGrid.dataset.columns = String(count);
+    const columns = Array.from({ length: count }, () => {
+        const column = document.createElement('div');
+        column.className = 'pos-product-column';
+        return column;
+    });
+    let index = 0;
     getOrderedPosProducts().forEach(product => {
         const card = cardsById.get(String(product.id));
-        if (card) posGrid.appendChild(card);
+        if (card) columns[index++ % count].appendChild(card);
     });
+    posGrid.replaceChildren(...columns);
 }
 
 function updateAdminProductPositionLabels(grid) {
@@ -2802,7 +2813,7 @@ function renderProducts() {
     posGrid.innerHTML = ''; adminGrid.innerHTML = '';
 
     if(db.products.length === 0) {
-        posGrid.innerHTML = '<p style="grid-column: span 3; text-align: center; color: var(--text-muted);">لا توجد منتجات حالياً.</p>';
+        posGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">لا توجد منتجات حالياً.</p>';
         adminGrid.innerHTML = '<p style="grid-column: span 3; text-align: center; color: var(--text-muted);">لا توجد منتجات حالياً.</p>';
         return;
     }
@@ -2861,15 +2872,15 @@ function renderProducts() {
                 <div class="pos-product-main">
                     <div class="pos-product-media">
                         <div class="product-image-frame"><img src="${getProductImageUrl(p)}" alt="صورة" loading="lazy" style="pointer-events:none;${getProductImageTransformStyle(p)}"></div>
-                        <div class="pos-product-price">${p.price.toLocaleString()} د.ع</div>
+                        <div class="pos-product-price">${p.price.toLocaleString()}</div>
                     </div>
                     <div class="pos-product-info">
                     <div class="pos-product-title-row">
                         <h3 style="pointer-events: none;">${p.name}</h3>
                         <span class="product-half-toggle-slot">${halfCartonToggleHtml}</span>
                     </div>
-                    <div style="pointer-events: none;">${catBadge}</div>
-                    <div style="pointer-events: none;">${halfCartonBadge}</div>
+                    <div class="pos-product-category-slot" style="pointer-events: none;">${catBadge}</div>
+                    <div class="pos-half-carton-badge-slot" style="pointer-events: none;">${halfCartonBadge}</div>
                     </div>
                 </div>
                 <div class="product-cart-actions">${posActionHtml}</div>
@@ -2878,10 +2889,11 @@ function renderProducts() {
 
     if (!posHasProducts && db.products.length > 0) {
         const emptyMessage = activeProductSearch ? 'لا توجد منتجات مطابقة للبحث.' : 'لا توجد منتجات مسجلة في هذه الفئة.';
-        posGridHtml = `<p style="grid-column: span 3; text-align: center; color: var(--text-muted); margin-top: 20px;">${emptyMessage}</p>`;
+        posGridHtml = `<p style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); margin-top: 20px;">${emptyMessage}</p>`;
     }
 
     posGrid.innerHTML = posGridHtml;
+    applyProductOrderToSalesGrid();
     adminGrid.innerHTML = adminGridHtml;
     requestAnimationFrame(() => {
         updateTabScrollRail('tab-products');
