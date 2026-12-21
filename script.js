@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.7';
+const APP_VERSION = '1.0.8';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.11';
+const APP_UPDATE_VERSION = '6.10.12';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -2872,7 +2872,7 @@ function renderProducts() {
                 <div class="pos-product-main">
                     <div class="pos-product-media">
                         <div class="product-image-frame"><img src="${getProductImageUrl(p)}" alt="صورة" loading="lazy" style="pointer-events:none;${getProductImageTransformStyle(p)}"></div>
-                        <div class="pos-product-price">${p.price.toLocaleString()}</div>
+                        <div class="pos-product-price">${p.price.toLocaleString()} د.ع</div>
                     </div>
                     <div class="pos-product-info">
                     <div class="pos-product-title-row">
@@ -2906,13 +2906,13 @@ function getProductCartActionsHtml(product) {
         return `<button class="btn-3d btn-add-to-cart" onclick="triggerFlip(this, () => addToCart(${product.id}))"><i class="fas fa-cart-plus"></i> أضف للسلة</button>`;
     }
     return `
-        <div style="font-size: 12px; color: var(--primary-green); margin-top: 5px; font-weight: bold;">الإجمالي: ${(cartItem.price * cartItem.qty).toLocaleString()} د.ع</div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px; gap: 5px;">
+        <input class="product-cart-note" type="text" placeholder="ملاحظة (اختياري)..." value="${cartItem.note || ''}" onchange="updateItemNote(${product.id}, this.value)">
+        <div style="font-size: 12px; color: var(--primary-green); margin-top: 2px; font-weight: bold;">الإجمالي: ${(cartItem.price * cartItem.qty).toLocaleString()} د.ع</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 3px; gap: 5px;">
             <button class="btn-3d product-qty-button product-qty-minus" onclick="changeQtyById(${product.id}, -1)" aria-label="إنقاص الكمية">−</button>
             <span class="cart-qty-value" onclick="editQtyById(${product.id})">${cartItem.qty}</span>
             <button class="btn-3d product-qty-button product-qty-plus" onclick="changeQtyById(${product.id}, 1)" aria-label="زيادة الكمية">+</button>
-        </div>
-        <input class="product-cart-note" type="text" placeholder="ملاحظة (اختياري)..." value="${cartItem.note || ''}" onchange="updateItemNote(${product.id}, this.value)">`;
+        </div>`;
 }
 
 function getHalfCartonToggleHtml(product, cartItem) {
