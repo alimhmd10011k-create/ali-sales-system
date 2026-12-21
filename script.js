@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.4';
+const APP_UPDATE_VERSION = '6.10.5';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -368,7 +368,7 @@ function updateSyncStatus() {
     status.textContent = !navigator.onLine ? '🔴 غير متصل — الحفظ المحلي فعال' :
         syncQueueHasErrors ? '🟡 عمليات محفوظة محلياً بانتظار إعادة المحاولة' :
         syncQueueInProgress || pendingSyncCount || !connected || !liveSharedDataIsReady() ?
-            '🟡 جاري المزامنة' : '🟢 متصل — المزامنة الفورية فعالة';
+            '🟡 جاري المزامنة' : '🔵 متصل — المزامنة الفورية فعالة';
 }
 
 async function getPendingSyncItems() {
@@ -2831,16 +2831,18 @@ function renderProducts() {
         let halfCartonToggleHtml = getHalfCartonToggleHtml(p, db.cart.find(item => item.id == p.id));
 
         posGridHtml += `
-            <div class="card pos-product-card" data-product-id="${p.id}" style="position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:8px;">
-                <div style="background: transparent; border: none; padding: 0; margin: 0; width: 100%; text-align: right; color: inherit; flex: 1; user-select: none; display: block;">
+            <div class="card pos-product-card" data-product-id="${p.id}">
+                <div class="pos-product-main">
                     <div class="product-image-frame"><img src="${getProductImageUrl(p)}" alt="صورة" loading="lazy" style="pointer-events:none;${getProductImageTransformStyle(p)}"></div>
+                    <div class="pos-product-info">
                     <div class="pos-product-title-row">
-                        <h3 style="pointer-events: none; font-size: 13px; margin: 5px 0;">${p.name}</h3>
+                        <h3 style="pointer-events: none;">${p.name}</h3>
                         <span class="product-half-toggle-slot">${halfCartonToggleHtml}</span>
                     </div>
                     <div style="pointer-events: none;">${catBadge}</div>
                     <div style="pointer-events: none;">${halfCartonBadge}</div>
-                    <div class="price" style="pointer-events: none; font-size: 13px; margin-bottom: 6px;">${p.price.toLocaleString()} د.ع</div>
+                    <div class="price pos-product-price" style="pointer-events: none;">${p.price.toLocaleString()} د.ع</div>
+                    </div>
                 </div>
                 <div class="product-cart-actions">${posActionHtml}</div>
             </div>`;
@@ -2861,14 +2863,14 @@ function renderProducts() {
 function getProductCartActionsHtml(product) {
     const cartItem = db.cart.find(item => item.id == product.id);
     if (!cartItem) {
-        return `<button class="btn-3d btn-green" style="margin-top: 10px; width: 100%;" onclick="triggerFlip(this, () => addToCart(${product.id}))"><i class="fas fa-cart-plus"></i> أضف للسلة</button>`;
+        return `<button class="btn-3d btn-add-to-cart" style="margin-top: 10px; width: 100%;" onclick="triggerFlip(this, () => addToCart(${product.id}))"><i class="fas fa-cart-plus"></i> أضف للسلة</button>`;
     }
     return `
         <div style="font-size: 12px; color: var(--primary-green); margin-top: 5px; font-weight: bold;">الإجمالي: ${(cartItem.price * cartItem.qty).toLocaleString()} د.ع</div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px; gap: 5px;">
-            <button class="btn-3d btn-red product-qty-button" onclick="changeQtyById(${product.id}, -1)" aria-label="إنقاص الكمية">−</button>
+            <button class="btn-3d product-qty-button product-qty-minus" onclick="changeQtyById(${product.id}, -1)" aria-label="إنقاص الكمية">−</button>
             <span class="cart-qty-value" onclick="editQtyById(${product.id})">${cartItem.qty}</span>
-            <button class="btn-3d btn-blue product-qty-button" onclick="changeQtyById(${product.id}, 1)" aria-label="زيادة الكمية">+</button>
+            <button class="btn-3d product-qty-button product-qty-plus" onclick="changeQtyById(${product.id}, 1)" aria-label="زيادة الكمية">+</button>
         </div>
         <input type="text" placeholder="ملاحظة (اختياري)..." value="${cartItem.note || ''}" onchange="updateItemNote(${product.id}, this.value)" style="width: 100%; margin-top: 8px; padding: 6px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-light); text-align: center; font-size: 16px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--primary-green)'" onblur="this.style.borderColor='var(--border-color)'">`;
 }
@@ -3133,11 +3135,11 @@ function renderCustomers() {
     orderedCustomers.forEach((c, index) => {
         let addressText = c.address ? `<div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;"><i class="fas fa-map-marker-alt"></i> ${c.address}</div>` : '';
         listHtml += `
-            <div class="card" style="text-align: right; display: flex; flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer;" onclick="openLedger('${c.name}', ${c.id})">
+            <div class="card customer-card" onclick="openLedger('${c.name}', ${c.id})">
                 <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                    <span style="flex:0 0 30px; height:30px; display:grid; place-items:center; border-radius:10px; background:var(--primary-green); color:#000; font-weight:900; box-shadow:0 4px 0 var(--green-shadow);">${index + 1}</span>
+                    <span class="customer-card-number">${index + 1}</span>
                     <div style="min-width:0;">
-                    <h3 class="customer-name" style="margin: 0; color: var(--primary-green);"><i class="fas fa-user"></i> ${c.name}</h3>
+                    <h3 class="customer-name" style="margin: 0;"><i class="fas fa-user"></i> ${c.name}</h3>
                     <span style="font-size: 12px; color: var(--text-muted);">${c.phone || ''}</span>
                     ${addressText}
                     </div>
@@ -3295,7 +3297,7 @@ function renderSettlementWorkspace() {
             </div>
             <div class="settlement-actions" aria-label="إجراءات التسديد">
                 <button class="btn-3d btn-red" type="button" aria-label="حذف" onclick="deleteSettlementPayment(${payment.id})"><i class="fas fa-trash"></i></button>
-                <button class="btn-3d" type="button" aria-label="مشاركة" style="background:#25D366;color:#fff;box-shadow:0 5px 0 #168b42;" onclick="shareSettlementReceipt(${payment.id})"><i class="fas fa-share-nodes"></i></button>
+                <button class="btn-3d" type="button" aria-label="مشاركة" style="background:#3fc2bd;color:#fff;box-shadow:0 5px 0 #269592;" onclick="shareSettlementReceipt(${payment.id})"><i class="fas fa-share-nodes"></i></button>
                 <button class="btn-3d btn-blue" type="button" aria-label="عرض PDF" onclick="exportSettlementPDF('${customer.localId}')"><i class="fas fa-file-pdf"></i></button>
                 <button class="btn-3d btn-blue" type="button" aria-label="تعديل" onclick="openSettlementPaymentModal(${payment.id})"><i class="fas fa-pen"></i></button>
             </div>
@@ -3513,7 +3515,7 @@ function buildSettlementStatementPreviewHtml(customer) {
     return `
     <html dir="rtl" lang="ar"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>كشف تسديدات - ${escapeInvoiceHtml(customer.name)}</title>
     <style>
-        *{box-sizing:border-box}body{margin:0;padding:10px;background:#f3f4f6;color:#111;font-family:Arial,sans-serif;font-size:14px}.preview-actions{position:sticky;top:0;z-index:10;display:flex;gap:8px;padding:10px;margin:0 auto 10px;max-width:900px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.12)}.preview-actions button{width:100%;border:0;border-radius:10px;padding:13px;color:#fff;background:#087fce;font:700 16px Arial,sans-serif}.preview-actions .share-button{background:#21b861}.preview-actions .back-button{background:#555}.settlement-sheet{width:100%;max-width:900px;margin:0 auto;padding:20px;background:#fff}.header-info{text-align:center;margin-bottom:20px}.header-info h1{margin:0;font-size:24px}.header-info p{margin:5px 0}hr{border:0;border-top:2px dashed #ddd;margin:20px 0}h2{text-align:center}.statement-customer{font-size:16px}.statement-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.statement-summary div{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #ddd;border-radius:9px;text-align:center}.statement-summary span{font-size:12px;color:#555}.statement-summary strong{font-size:17px}table{width:100%;border-collapse:collapse;margin-top:20px;text-align:center}th{background:#f2f2f2;border:1px solid #ddd;padding:10px}td{border:1px solid #ddd;padding:8px}.statement-total{text-align:left;margin-top:20px}@media(max-width:520px){body{padding:4px}.preview-actions{flex-wrap:wrap}.preview-actions button{flex:1 1 30%}.settlement-sheet{padding:12px 8px}.header-info h1{font-size:20px}.statement-summary{grid-template-columns:1fr}.settlement-sheet table{font-size:12px}th,td{padding:6px 3px}}@media print{body{padding:0;background:#fff}.preview-actions{display:none}.settlement-sheet{max-width:none;padding:0}}
+        *{box-sizing:border-box}body{margin:0;padding:10px;background:#f3f4f6;color:#111;font-family:Arial,sans-serif;font-size:14px}.preview-actions{position:sticky;top:0;z-index:10;display:flex;gap:8px;padding:10px;margin:0 auto 10px;max-width:900px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.12)}.preview-actions button{width:100%;border:0;border-radius:10px;padding:13px;color:#fff;background:#087fce;font:700 16px Arial,sans-serif}.preview-actions .share-button{background:#3fc2bd}.preview-actions .back-button{background:#555}.settlement-sheet{width:100%;max-width:900px;margin:0 auto;padding:20px;background:#fff}.header-info{text-align:center;margin-bottom:20px}.header-info h1{margin:0;font-size:24px}.header-info p{margin:5px 0}hr{border:0;border-top:2px dashed #ddd;margin:20px 0}h2{text-align:center}.statement-customer{font-size:16px}.statement-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.statement-summary div{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #ddd;border-radius:9px;text-align:center}.statement-summary span{font-size:12px;color:#555}.statement-summary strong{font-size:17px}table{width:100%;border-collapse:collapse;margin-top:20px;text-align:center}th{background:#f2f2f2;border:1px solid #ddd;padding:10px}td{border:1px solid #ddd;padding:8px}.statement-total{text-align:left;margin-top:20px}@media(max-width:520px){body{padding:4px}.preview-actions{flex-wrap:wrap}.preview-actions button{flex:1 1 30%}.settlement-sheet{padding:12px 8px}.header-info h1{font-size:20px}.statement-summary{grid-template-columns:1fr}.settlement-sheet table{font-size:12px}th,td{padding:6px 3px}}@media print{body{padding:0;background:#fff}.preview-actions{display:none}.settlement-sheet{max-width:none;padding:0}}
     </style></head><body><div class="preview-actions"><button type="button" class="back-button" id="backToSettlementAppButton">رجوع للبرنامج</button><button type="button" class="share-button" id="shareSettlementButton">مشاركة PDF</button><button type="button" onclick="window.print()">طباعة / حفظ PDF</button></div>${buildSettlementStatementSheetHtml(customer)}</body></html>`;
 }
 
@@ -4140,7 +4142,7 @@ function buildInvoicePreviewHtml(order) {
             body{margin:0; padding:10px; background:#f3f4f6; color:#111; font-family:Arial,sans-serif; font-size:14px;}
             .preview-actions{position:sticky; top:0; z-index:10; display:flex; gap:10px; padding:10px; margin:0 auto 10px; max-width:900px; background:rgba(255,255,255,.96); box-shadow:0 2px 10px rgba(0,0,0,.12);}
             .preview-actions button{flex:1; border:0; border-radius:10px; padding:13px 10px; color:#fff; font:700 16px Arial,sans-serif; cursor:pointer;}
-            .share-button{background:#21b861;}
+            .share-button{background:#3fc2bd;}
             .print-button{background:#087fce;}
             .back-button{background:#555;}
             .invoice-sheet{width:100%; max-width:900px; margin:0 auto; padding:20px; background:#fff;}
@@ -4470,7 +4472,7 @@ function openLedger(name, custId) {
                 <div style="display: flex; gap: 10px;">
                     <button class="btn-3d btn-blue" style="padding: 8px;" onclick="editInvoice(decodeURIComponent('${encodeURIComponent(inv.localId || '')}'))"><i class="fas fa-pen"></i></button>
                     <button class="btn-3d btn-blue" style="padding: 8px;" onclick="exportToPDF(${JSON.stringify(inv).replace(/"/g, '&quot;')})"><i class="fas fa-file-pdf"></i></button>
-                    <button class="btn-3d" style="padding: 8px; background:#25D366;" onclick="shareWhatsApp(${JSON.stringify(inv).replace(/"/g, '&quot;')})"><i class="fab fa-whatsapp"></i></button>
+                    <button class="btn-3d" style="padding: 8px; background:#3fc2bd;" onclick="shareWhatsApp(${JSON.stringify(inv).replace(/"/g, '&quot;')})"><i class="fab fa-whatsapp"></i></button>
                     <button class="btn-3d" style="padding: 8px; background:#e60000; color:white;" onclick="deleteInvoice(decodeURIComponent('${invoiceReference}'))"><i class="fas fa-trash"></i></button>
                 </div>
             </div>`;
