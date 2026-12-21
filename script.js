@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.5';
+const APP_UPDATE_VERSION = '6.10.6';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -2863,7 +2863,7 @@ function renderProducts() {
 function getProductCartActionsHtml(product) {
     const cartItem = db.cart.find(item => item.id == product.id);
     if (!cartItem) {
-        return `<button class="btn-3d btn-add-to-cart" style="margin-top: 10px; width: 100%;" onclick="triggerFlip(this, () => addToCart(${product.id}))"><i class="fas fa-cart-plus"></i> أضف للسلة</button>`;
+        return `<button class="btn-3d btn-add-to-cart" onclick="triggerFlip(this, () => addToCart(${product.id}))"><i class="fas fa-cart-plus"></i> أضف للسلة</button>`;
     }
     return `
         <div style="font-size: 12px; color: var(--primary-green); margin-top: 5px; font-weight: bold;">الإجمالي: ${(cartItem.price * cartItem.qty).toLocaleString()} د.ع</div>
