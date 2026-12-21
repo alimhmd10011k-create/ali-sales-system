@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.7';
+const APP_UPDATE_VERSION = '6.10.8';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -1486,6 +1486,26 @@ function saveLocal() {
 let activeCategoryFilter = 'الكل'; // متغير لتتبع الفئة المحددة
 let editingInvoiceId = null; // المعرّف الثابت للفاتورة قيد التعديل
 const SALE_GRID_COLUMNS_STORAGE_KEY = 'pos_sale_grid_columns';
+const DECORATIVE_MOTION_STORAGE_KEY = 'pos_ali_decorative_motion';
+
+function setDecorativeMotion(enabled, options = {}) {
+    document.documentElement.classList.toggle('decorative-motion-off', !enabled);
+    document.querySelectorAll('[data-decorative-motion]').forEach(button => {
+        const active = button.dataset.decorativeMotion === (enabled ? 'on' : 'off');
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    });
+    if (options.persist === false) return;
+    try { localStorage.setItem(DECORATIVE_MOTION_STORAGE_KEY, enabled ? 'on' : 'off'); } catch (error) { console.warn('تعذر حفظ إعداد الحركات على الجهاز.', error); }
+}
+
+function initializeDecorativeMotion() {
+    let enabled = true;
+    try { enabled = localStorage.getItem(DECORATIVE_MOTION_STORAGE_KEY) !== 'off'; } catch {}
+    setDecorativeMotion(enabled, { persist: false });
+}
+
+initializeDecorativeMotion();
 
 function getDefaultSaleGridColumns() {
     return window.matchMedia('(max-width: 767px)').matches ? 2 : 3;

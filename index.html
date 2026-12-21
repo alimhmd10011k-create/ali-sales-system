@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=6.10.7">
+    <link rel="stylesheet" href="style.css?v=6.10.8">
 </head>
 <body class="light-mode">
 
@@ -153,6 +153,13 @@
                     <div class="sale-grid-columns-buttons" role="group" aria-label="اختيار عدد الأعمدة">
                         <button type="button" data-sale-columns="2" onclick="setSaleGridColumns(2)">صورتان</button>
                         <button type="button" data-sale-columns="3" onclick="setSaleGridColumns(3)">3 صور</button>
+                    </div>
+                </div>
+                <div class="sale-grid-columns-control" aria-label="الأشرطة والحركات المتحركة">
+                    <span><i class="fas fa-wand-magic-sparkles"></i> الأشرطة والحركات المتحركة</span>
+                    <div class="sale-grid-columns-buttons" role="group" aria-label="تشغيل أو إيقاف الحركات">
+                        <button type="button" data-decorative-motion="on" onclick="setDecorativeMotion(true)">تفعيل</button>
+                        <button type="button" data-decorative-motion="off" onclick="setDecorativeMotion(false)">إيقاف</button>
                     </div>
                 </div>
                 <hr style="border-color: rgba(128,128,128,0.2);">
@@ -476,6 +483,6 @@
     <script src="./vendor/convex.browser.bundle.js"></script>
     <script src="./vendor/html2canvas.min.js"></script>
     <script src="./convex-config.js"></script>
-    <script src="script.js?v=6.10.7"></script>
+    <script src="script.js?v=6.10.8"></script>
 </body>
 </html>
