@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.8';
+const APP_VERSION = '1.0.9';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.12';
+const APP_UPDATE_VERSION = '6.10.13';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -2923,14 +2923,29 @@ function getHalfCartonToggleHtml(product, cartItem) {
     </label>`;
 }
 
+const productCartControlMarkup = new WeakMap();
+
+function updateProductCartControl(element, markup) {
+    if (!element || productCartControlMarkup.get(element) === markup) return;
+    if (!productCartControlMarkup.has(element)) {
+        // Compare normalized HTML on the first refresh so freshly rendered controls stay intact.
+        const template = document.createElement('template');
+        template.innerHTML = markup;
+        if (element.innerHTML !== template.innerHTML) element.innerHTML = markup;
+    } else {
+        element.innerHTML = markup;
+    }
+    productCartControlMarkup.set(element, markup);
+}
+
 function refreshProductCartActions() {
     document.querySelectorAll('.pos-product-card').forEach(card => {
         const product = db.products.find(item => String(item.id) === String(card.dataset.productId));
         const actions = card.querySelector('.product-cart-actions');
-        if (product && actions) actions.innerHTML = getProductCartActionsHtml(product);
+        if (product && actions) updateProductCartControl(actions, getProductCartActionsHtml(product));
         const halfToggleSlot = card.querySelector('.product-half-toggle-slot');
         const cartItem = db.cart.find(item => String(item.id) === String(card.dataset.productId));
-        if (product && halfToggleSlot) halfToggleSlot.innerHTML = getHalfCartonToggleHtml(product, cartItem);
+        if (product && halfToggleSlot) updateProductCartControl(halfToggleSlot, getHalfCartonToggleHtml(product, cartItem));
     });
 }
 
