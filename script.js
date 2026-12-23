@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.13';
+const APP_VERSION = '1.0.14';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.17';
+const APP_UPDATE_VERSION = '6.10.18';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
