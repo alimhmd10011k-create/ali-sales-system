@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.12';
+const APP_VERSION = '1.0.13';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.16';
+const APP_UPDATE_VERSION = '6.10.17';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -2668,7 +2668,8 @@ function updateAdminProductDrag(timestamp) {
 
     const rect = tab.getBoundingClientRect();
     const top = Math.max(0, rect.top);
-    const bottom = Math.min(window.innerHeight, rect.bottom);
+    const navTop = document.querySelector('.bottom-nav')?.getBoundingClientRect().top ?? window.innerHeight;
+    const bottom = Math.min(window.innerHeight, rect.bottom, navTop);
     const edge = Math.min(88, (bottom - top) / 4);
     if (edge <= 0) return;
     const speed = y < top + edge ? -Math.min(1, (top + edge - y) / edge)
