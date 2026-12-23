@@ -1,11 +1,11 @@
-const CACHE_NAME = 'pos-offline-v82';
+const CACHE_NAME = 'pos-offline-v83';
 const PRODUCT_IMAGES_CACHE = 'pos-product-images-v1';
 const APP_ROOT = self.registration.scope;
 const APP_SHELL = new URL('index.html', APP_ROOT).href;
 const REQUIRED_APP_FILES = [
     './manifest.json',
-    './style.css?v=6.10.18',
-    './script.js?v=6.10.18',
+    './style.css?v=6.10.19',
+    './script.js?v=6.10.19',
     './version.json',
     './convex-config.js',
     './vendor/convex.browser.bundle.js',

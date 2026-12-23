@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.14';
+const APP_VERSION = '1.0.15';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.18';
+const APP_UPDATE_VERSION = '6.10.19';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -3669,11 +3669,28 @@ function updateCartCustomerSelect() {
 
 let cartCustomerSuggestionsForcedOpen = false;
 
+function getSelectedCartCustomer() {
+    const input = document.getElementById('cart-customer-input');
+    const selectedId = input?.dataset.selectedCustomerLocalId;
+    if (!selectedId || !input.value.trim()) return null;
+    const customer = db.customers.find(item => !item.isDeleted && item.localId &&
+        canonicalCustomerId(item.localId) === canonicalCustomerId(selectedId));
+    return customer && normalizeCustomerNameKey(input.value) === normalizeCustomerNameKey(customer.name)
+        ? customer : null;
+}
+
+function handleCartCustomerInput() {
+    const input = document.getElementById('cart-customer-input');
+    if (input) delete input.dataset.selectedCustomerLocalId;
+    handleCartCustomerSearch();
+}
+
 function chooseCartCustomer(customerLocalId) {
-    const customer = db.customers.find(item => String(item.localId) === String(customerLocalId));
+    const customer = db.customers.find(item => !item.isDeleted && item.localId && String(item.localId) === String(customerLocalId));
     const input = document.getElementById('cart-customer-input');
     if (!customer || !input) return;
     input.value = customer.name;
+    input.dataset.selectedCustomerLocalId = String(customer.localId);
     clearCustomerNameWarning();
     const suggestions = document.getElementById('cart-customer-suggestions');
     const toggleButton = document.getElementById('cart-customer-toggle');
@@ -3689,7 +3706,7 @@ function handleCartCustomerSearch() {
     clearCustomerNameWarning();
     const query = normalizeCustomerSearchText(input.value);
     const matches = [...db.customers]
-        .filter(customer => matchesCustomerSearch(customer.name, query))
+        .filter(customer => !customer.isDeleted && customer.localId && matchesCustomerSearch(customer.name, query))
         .sort((first, second) => String(first.name).localeCompare(String(second.name), 'ar'));
     suggestions.innerHTML = matches.length
         ? matches.map(customer => `<button type="button" role="option" onclick="chooseCartCustomer('${customer.localId}')"><strong>${escapeInvoiceHtml(customer.name)}</strong><small>${escapeInvoiceHtml(customer.phone || '')}</small></button>`).join('')
@@ -3882,6 +3899,7 @@ function cancelEditInvoice() {
     editingInvoiceId = null;
     db.cart = [];
     document.getElementById('cart-customer-input').value = '';
+    delete document.getElementById('cart-customer-input').dataset.selectedCustomerLocalId;
     clearCustomerNameWarning();
     resetCartRepresentativeName();
     
@@ -3906,7 +3924,7 @@ function cancelEditInvoice() {
 function clearCustomerNameWarning() {
     const input = document.getElementById('cart-customer-input');
     const group = document.getElementById('cart-customer-group');
-    const hasCustomerName = Boolean(input && input.value.trim());
+    const hasCustomerName = Boolean(getSelectedCartCustomer());
     if (group && hasCustomerName) group.classList.remove('customer-name-missing');
     if (input) input.setAttribute('aria-invalid', hasCustomerName ? 'false' : 'true');
     updateCartSaveReadiness();
@@ -3952,10 +3970,9 @@ function clearRepresentativeNameWarning() {
 }
 
 function updateCartSaveReadiness() {
-    const customerInput = document.getElementById('cart-customer-input');
     const representativeInput = document.getElementById('cart-representative-input');
     const saveButton = document.getElementById('saveOrderBtn');
-    const hasCustomerName = Boolean(customerInput && customerInput.value.trim());
+    const hasCustomerName = Boolean(getSelectedCartCustomer());
     const hasRepresentativeName = Boolean(representativeInput && representativeInput.value.trim());
     const isReady = hasCustomerName && hasRepresentativeName;
     if (saveButton) {
@@ -3974,6 +3991,8 @@ function warnMissingCustomerName() {
     group.classList.add('customer-name-missing');
     input.setAttribute('aria-invalid', 'true');
     input.focus({ preventScroll: true });
+    cartCustomerSuggestionsForcedOpen = true;
+    handleCartCustomerSearch();
     group.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
@@ -3992,8 +4011,8 @@ function warnMissingRepresentativeName() {
 async function saveOrderAndShowDetails(options = {}) {
     if(db.cart.length === 0) { customAlert("السلة فارغة!"); return; }
 
-    const customerInput = document.getElementById('cart-customer-input');
-    if (!customerInput.value.trim()) {
+    const selectedCustomer = getSelectedCartCustomer();
+    if (!selectedCustomer) {
         warnMissingCustomerName();
         return;
     }
@@ -4017,18 +4036,9 @@ async function saveOrderAndShowDetails(options = {}) {
     let previousCart = JSON.parse(JSON.stringify(db.cart));
     let previousEditingInvoiceId = editingInvoiceId;
     
-    let custInput = customerInput.value.trim();
-    let custName = custInput;
-    let custPhone = "";
-    let customerLocalId = "";
-    if(custInput !== "") { 
-        let c = db.customers.find(x => normalizeCustomerNameKey(x.name) === normalizeCustomerNameKey(custName));
-        if(c) {
-            custName = c.name;
-            custPhone = c.phone;
-            customerLocalId = c.localId;
-        }
-    }
+    const custName = selectedCustomer.name;
+    const custPhone = selectedCustomer.phone || '';
+    const customerLocalId = selectedCustomer.localId;
 
     let statusBtn = document.querySelector('.payment-btn.active');
     let status = statusBtn ? statusBtn.getAttribute('data-status') : "واصل";
@@ -4079,6 +4089,7 @@ async function saveOrderAndShowDetails(options = {}) {
     updateCartUI();
     resetCartRepresentativeName();
     document.getElementById('cart-customer-input').value = '';
+    delete document.getElementById('cart-customer-input').dataset.selectedCustomerLocalId;
     clearCustomerNameWarning();
     closeModal('cartModal');
     showOrderDetails(order);
@@ -4498,7 +4509,15 @@ function deleteInvoice(invoiceReference) {
 }
 
 function loadInvoiceEditFields(inv) {
-    document.getElementById('cart-customer-input').value = inv.customer;
+    const input = document.getElementById('cart-customer-input');
+    const matches = db.customers.filter(customer => !customer.isDeleted && customer.localId &&
+        (inv.customerLocalId
+            ? canonicalCustomerId(customer.localId) === canonicalCustomerId(inv.customerLocalId)
+            : normalizeCustomerNameKey(customer.name) === normalizeCustomerNameKey(inv.customer)));
+    const customer = matches.length === 1 ? matches[0] : null;
+    input.value = customer ? customer.name : inv.customer;
+    if (customer) input.dataset.selectedCustomerLocalId = String(customer.localId);
+    else delete input.dataset.selectedCustomerLocalId;
     clearCustomerNameWarning();
     const representativeInput = document.getElementById('cart-representative-input');
     if (representativeInput) representativeInput.value = inv.representativeName || '';
