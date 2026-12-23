@@ -1,7 +1,7 @@
 // إعداد قاعدة البيانات IndexedDB ذات المساحة المفتوحة
-const APP_VERSION = '1.0.10';
+const APP_VERSION = '1.0.11';
 // Keep a monotonically increasing update sequence for older installed builds.
-const APP_UPDATE_VERSION = '6.10.14';
+const APP_UPDATE_VERSION = '6.10.15';
 const IDB_NAME = 'POSAppDB_Ali';
 const IDB_STORE = 'appStorage';
 const IDB_PRODUCTS_STORE = 'products';
@@ -2730,7 +2730,7 @@ function endAdminProductDrag(commit) {
 }
 
 function startAdminProductDrag(event) {
-    if (adminProductDragState || event.isPrimary === false) return;
+    if (adminProductDragState || event.isPrimary === false || normalizeProductSearch(document.getElementById('adminProductSearchInput')?.value)) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const handle = event.currentTarget;
     const card = handle.closest('.admin-product-card');
@@ -2783,6 +2783,27 @@ function filterSaleProducts(value) {
     renderProducts();
 }
 
+function filterAdminProducts() {
+    const grid = document.getElementById('admin-products-grid');
+    if (!grid) return;
+    const query = normalizeProductSearch(document.getElementById('adminProductSearchInput')?.value);
+    const names = new Map(db.products.map(product => [String(product.id), normalizeProductSearch(product.name)]));
+    let matches = 0;
+    grid.querySelectorAll('.admin-product-card').forEach(card => {
+        const visible = !query || (names.get(card.dataset.productId) || '').startsWith(query);
+        card.style.display = visible ? '' : 'none';
+        if (visible) matches++;
+        const handle = card.querySelector('.admin-order-handle:not(.admin-order-handle-locked)');
+        if (handle) {
+            handle.disabled = Boolean(query);
+            handle.title = query ? 'امسح البحث للسحب وإعادة الترتيب' : '';
+        }
+    });
+    const empty = document.getElementById('adminProductSearchEmpty');
+    if (empty) empty.hidden = !query || matches > 0;
+    requestAnimationFrame(() => updateTabScrollRail('tab-products'));
+}
+
 let productMotionObserver = null;
 
 function observeVisibleProductMotion(grid) {
@@ -2828,6 +2849,7 @@ function renderProducts() {
         posGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">لا توجد منتجات حالياً.</p>';
         observeVisibleProductMotion(posGrid);
         adminGrid.innerHTML = '<p style="grid-column: span 3; text-align: center; color: var(--text-muted);">لا توجد منتجات حالياً.</p>';
+        filterAdminProducts();
         return;
     }
 
@@ -2910,6 +2932,7 @@ function renderProducts() {
     applyProductOrderToSalesGrid();
     observeVisibleProductMotion(posGrid);
     adminGrid.innerHTML = adminGridHtml;
+    filterAdminProducts();
     requestAnimationFrame(() => {
         updateTabScrollRail('tab-products');
     });
